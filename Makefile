@@ -43,10 +43,11 @@ SAN ?= -fsanitize=address,undefined
 TEST_WRAP := -Wl,--wrap=open,--wrap=read,--wrap=close,--wrap=ioctl,--wrap=kill,--wrap=sync
 
 # Host-only unit test: wraps open/ioctl/kill so no device is touched.
-test: tests/test_su_base tests/test_su_cipher tests/test_su_key
+test: tests/test_su_base tests/test_su_cipher tests/test_su_key tests/test_su_pm
 	./tests/test_su_base
 	./tests/test_su_cipher
 	./tests/test_su_key
+	./tests/test_su_pm
 
 tests/test_su_base: tests/test_su_base.c libsysutils/su_base.c
 	$(CC) -std=c11 -O1 -D_GNU_SOURCE -Wall -Wextra -I$(CURDIR)/include \
@@ -60,12 +61,16 @@ tests/test_su_cipher: tests/test_su_cipher.c libsysutils/su_cipher.c
 	$(CC) -std=c11 -O1 -D_GNU_SOURCE -Wall -Wextra -I$(CURDIR)/include \
 		$(SAN) -Wl,--wrap=open -o $@ $^ -lpthread
 
+tests/test_su_pm: tests/test_su_pm.c libsysutils/su_pm.c
+	$(CC) -std=c11 -O1 -D_GNU_SOURCE -Wall -Wextra -I$(CURDIR)/include \
+		$(SAN) -Wl,--wrap=open,--wrap=ioctl -o $@ $^ -lpthread
+
 strip: all
 	$(STRIP) --strip-unneeded libalog.so libsysutils.so
 
 clean:
 	rm -f $(ALOG_OBJ) $(SYSUTILS_OBJ) libalog.so libalog.a libsysutils.so libsysutils.a
-	rm -f tests/test_su_base tests/test_su_cipher tests/test_su_key
+	rm -f tests/test_su_base tests/test_su_cipher tests/test_su_key tests/test_su_pm
 
 install: install-staging install-target
 

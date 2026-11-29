@@ -225,11 +225,17 @@ EXPORT int SU_PM_InitListenLock(int count)
 	return pm_ioctl(PM_CMD_INIT_LISTEN, &val);
 }
 
+/* Vendor libsysutils (OEM T32 459686d8 SU_PM_GetListenLockNums 0x49e4, T33 2.0.2.1 520c9037 0x5714):
+ * legacy mode (Init config bits 1:0, state +84) -> 0; otherwise ioctl(0xc0087a06, {3, 0}) on the PM fd
+ * and the lock count, or -1 when the ioctl fails (0x4ab0), which is also the answer without SU_PM_Init
+ * (the vendor runs the ioctl on its unopened fd: ENOTTY). Here the unopened case returns -1 without the
+ * ioctl. */
 EXPORT int SU_PM_GetListenLockNums(void)
 {
-	if (!g_pm.initialized || g_pm.legacy_mode) return 0;
+	if (g_pm.legacy_mode) return 0;
+	if (!g_pm.initialized) return -1;
 	int val = 0;
-	if (pm_ioctl(PM_CMD_GET_LOCK_NUMS, &val) < 0) return 0;
+	if (pm_ioctl(PM_CMD_GET_LOCK_NUMS, &val) < 0) return -1;
 	return val;
 }
 
