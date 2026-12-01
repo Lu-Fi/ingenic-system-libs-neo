@@ -44,6 +44,7 @@ TEST_WRAP := -Wl,--wrap=open,--wrap=read,--wrap=close,--wrap=ioctl,--wrap=kill,-
 
 # Host-only unit test: wraps open/ioctl/kill so no device is touched.
 test: tests/test_su_base tests/test_su_cipher tests/test_su_key tests/test_su_key_empty tests/test_su_pm
+	sh tests/run_su_led.sh
 	./tests/test_su_base
 	./tests/test_su_cipher
 	./tests/test_su_key
